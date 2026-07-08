@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TCLE - Infiltração Articular</title>
+  <style>
+    :root {
+      --bg: #eef3f5;
+      --card: #ffffff;
+      --ink: #1f2a33;
+      --muted: #5e6b75;
+      --line: #c9d5dc;
+      --accent: #456878;
+      --accent-dark: #2f4c59;
+      --danger: #8a3b35;
+      --soft: #f7fafb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    header {
+      background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+      color: white;
+      padding: 22px 16px;
+      text-align: center;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; letter-spacing: .02em; }
+    header p { margin: 8px 0 0; font-size: .95rem; opacity: .92; }
+    main { max-width: 1040px; margin: 18px auto 82px; padding: 0 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(31,42,51,.06);
+    }
+    .section-title {
+      font-size: .9rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--accent-dark);
+      margin: 0 0 12px;
+    }
+    label { display: block; font-size: .92rem; color: var(--muted); margin-bottom: 5px; }
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 1rem;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+    }
+    textarea { min-height: 86px; resize: vertical; }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(69,104,120,.12); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+    .options { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
+    .chips { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; }
+    .choice, .chip {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      cursor: pointer;
+      background: #fbfdfe;
+      min-height: 70px;
+    }
+    .chip { min-height: auto; padding: 10px; align-items: center; }
+    .choice input, .chip input { width: auto; margin-top: 3px; }
+    .choice strong { display: block; color: var(--ink); }
+    .choice span { display: block; color: var(--muted); font-size: .86rem; margin-top: 2px; }
+    .chip span { color: var(--ink); font-weight: 600; }
+    .actions { position: sticky; bottom: 0; background: rgba(238,243,245,.94); border-top: 1px solid var(--line); padding: 10px 12px; display: flex; gap: 8px; justify-content: center; backdrop-filter: blur(6px); }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-weight: 650;
+      cursor: pointer;
+      color: #fff;
+      background: var(--accent);
+      font-size: .95rem;
+    }
+    button.secondary { background: #697783; }
+    button.danger { background: var(--danger); }
+    #termOutput {
+      white-space: pre-wrap;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+      min-height: 440px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 12.5pt;
+      line-height: 1.5;
+    }
+    .small { color: var(--muted); font-size: .86rem; margin-top: 6px; }
+    .inline-note { background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 10px; color: var(--muted); font-size: .9rem; }
+    @media (max-width: 860px) {
+      .grid, .grid3, .options, .chips { grid-template-columns: 1fr; }
+      header h1 { font-size: 1.16rem; }
+      .actions { flex-wrap: wrap; }
+      button { flex: 1 1 42%; }
+    }
+    @media print {
+      body { background: #fff; }
+      header, .no-print, .actions, .form-card { display: none !important; }
+      main { max-width: none; margin: 0; padding: 0; }
+      .card { border: 0; box-shadow: none; padding: 0; margin: 0; }
+      #termOutput { border: 0; padding: 0; font-size: 11.5pt; }
+      @page { margin: 18mm 15mm; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TCLE - INFILTRAÇÃO ARTICULAR / PERIARTICULAR</h1>
+    <p>Ácido hialurônico, corticoide, associação corticoide + ácido hialurônico ou proloterapia</p>
+  </header>
+
+  <main>
+    <section class="card form-card no-print">
+      <h2 class="section-title">Dados do termo</h2>
+      <div class="grid">
+        <div>
+          <label>Nome do paciente</label>
+          <input id="paciente" placeholder="Nome completo" />
+        </div>
+        <div>
+          <label>Documento / CPF</label>
+          <input id="documento" placeholder="CPF ou RG" />
+        </div>
+        <div>
+          <label>Data de nascimento / idade</label>
+          <input id="nascimento" placeholder="Ex.: 12/03/1965 ou 61 anos" />
+        </div>
+        <div>
+          <label>Diagnóstico / indicação</label>
+          <input id="diagnostico" placeholder="Ex.: artrose, sinovite, bursite, tendinopatia, dor refratária" />
+        </div>
+      </div>
+
+      <div style="height:14px"></div>
+      <h2 class="section-title">Região anatômica</h2>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="regiao" value="joelho" checked><span>Joelho</span></label>
+        <label class="chip"><input type="radio" name="regiao" value="ombro"><span>Ombro</span></label>
+        <label class="chip"><input type="radio" name="regiao" value="cotovelo"><span>Cotovelo</span></label>
+        <label class="chip"><input type="radio" name="regiao" value="punho"><span>Punho</span></label>
+        <label class="chip"><input type="radio" name="regiao" value="mao"><span>Mão / dedos</span></label>
+        <label class="chip"><input type="radio" name="regiao" value="quadril"><span>Quadril</span></label>
+        <label class="chip"><input type="radio" name="regiao" value="tornozelo"><span>Tornozelo</span></label>
+        <label class="chip"><input type="radio" name="regiao" value="pe"><span>Pé</span></label>
+        <label class="chip"><input type="radio" name="regiao" value="calcaneo"><span>Calcâneo / retrocalcâneo</span></label>
+        <label class="chip"><input type="radio" name="regiao" value="sacroiliaca"><span>Sacroilíaca</span></label>
+        <label class="chip"><input type="radio" name="regiao" value="bursa"><span>Bursa / periarticular</span></label>
+        <label class="chip"><input type="radio" name="regiao" value="outra"><span>Outra</span></label>
+      </div>
+
+      <div style="height:12px"></div>
+      <div class="grid3">
+        <div>
+          <label>Lado</label>
+          <select id="lado">
+            <option value="direito">Direito</option>
+            <option value="esquerdo">Esquerdo</option>
+            <option value="bilateral">Bilateral</option>
+            <option value="não se aplica">Não se aplica</option>
+          </select>
+        </div>
+        <div>
+          <label>Sub-região / acesso, se desejado</label>
+          <input id="subregiao" placeholder="Ex.: intra-articular, subacromial, trocantérica, retrocalcânea" />
+        </div>
+        <div>
+          <label>Guiado por imagem?</label>
+          <select id="imagem">
+            <option value="não">Não</option>
+            <option value="ultrassonografia">Ultrassonografia</option>
+            <option value="radioscopia">Radioscopia</option>
+            <option value="outro método de imagem">Outro método de imagem</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="height:14px"></div>
+      <h2 class="section-title">Procedimento selecionado</h2>
+      <div class="options">
+        <label class="choice">
+          <input type="radio" name="tipo" value="hialuronico" checked />
+          <span><strong>Ácido hialurônico</strong><span>Viscossuplementação intra-articular, quando indicada.</span></span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="tipo" value="corticoide" />
+          <span><strong>Corticoide</strong><span>Infiltração anti-inflamatória articular ou periarticular.</span></span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="tipo" value="ambos" />
+          <span><strong>Corticoide + ácido hialurônico</strong><span>Associação no mesmo planejamento terapêutico.</span></span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="tipo" value="proloterapia" />
+          <span><strong>Proloterapia</strong><span>Infiltração com solução irritativa/osmótica, quando indicada.</span></span>
+        </label>
+      </div>
+
+      <div style="height:14px"></div>
+      <div class="grid">
+        <div>
+          <label>Produto / medicação utilizada</label>
+          <input id="produto" placeholder="Ex.: Monovisc / triancinolona / betametasona / ropivacaína" />
+        </div>
+        <div>
+          <label>Lote / validade, se disponível</label>
+          <input id="lote" placeholder="Opcional" />
+        </div>
+      </div>
+      <div style="height:12px"></div>
+      <div class="grid3">
+        <div>
+          <label>Local</label>
+          <input id="local" placeholder="Cidade/serviço" />
+        </div>
+        <div>
+          <label>Data</label>
+          <input id="data" type="date" />
+        </div>
+        <div>
+          <label>Médico responsável</label>
+          <input id="medico" placeholder="Nome e CRM" value="Dr. Thales Figueiredo Seabra - CRM/PB 7124" />
+        </div>
+      </div>
+      <div style="height:12px"></div>
+      <div>
+        <label>Observações adicionais</label>
+        <textarea id="obs" placeholder="Ex.: alergias negadas, uso de anticoagulante, diabetes, hipertensão, artrocentese com drenagem de líquido sinovial, orientações específicas etc."></textarea>
+      </div>
+      <p class="small">O texto gerado é editável. Revise e adapte ao caso concreto antes da assinatura.</p>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title no-print">Termo gerado</h2>
+      <div id="termOutput" contenteditable="true"></div>
+    </section>
+  </main>
+
+  <div class="actions no-print">
+    <button onclick="gerarTermo()">Gerar termo</button>
+    <button class="secondary" onclick="copiarTermo()">Copiar texto</button>
+    <button class="secondary" onclick="window.print()">Imprimir / PDF</button>
+    <button class="danger" onclick="limpar()">Limpar</button>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function dataBR(valor) {
+      if (!valor) return "____/____/________";
+      const [a, m, d] = valor.split("-");
+      return `${d}/${m}/${a}`;
+    }
+
+    function selecionado(nome) {
+      const item = document.querySelector(`input[name="${nome}"]:checked`);
+      return item ? item.value : "";
+    }
+
+    function nomeRegiao(valor) {
+      const mapa = {
+        joelho: "joelho",
+        ombro: "ombro",
+        cotovelo: "cotovelo",
+        punho: "punho",
+        mao: "mão / dedos",
+        quadril: "quadril",
+        tornozelo: "tornozelo",
+        pe: "pé",
+        calcaneo: "região do calcâneo / retrocalcânea",
+        sacroiliaca: "articulação sacroilíaca",
+        bursa: "bursa / região periarticular",
+        outra: "região anatômica selecionada"
+      };
+      return mapa[valor] || valor;
+    }
+
+    function tituloRegiao(valor) {
+      const mapa = {
+        joelho: "JOELHO",
+        ombro: "OMBRO",
+        cotovelo: "COTOVELO",
+        punho: "PUNHO",
+        mao: "MÃO / DEDOS",
+        quadril: "QUADRIL",
+        tornozelo: "TORNOZELO",
+        pe: "PÉ",
+        calcaneo: "CALCÂNEO / REGIÃO RETROCALCÂNEA",
+        sacroiliaca: "SACROILÍACA",
+        bursa: "BURSA / REGIÃO PERIARTICULAR",
+        outra: "REGIÃO ANATÔMICA SELECIONADA"
+      };
+      return mapa[valor] || valor.toUpperCase();
+    }
+
+    function alvoTexto() {
+      const regiao = nomeRegiao(selecionado("regiao"));
+      const lado = $("lado").value;
+      const sub = $("subregiao").value.trim();
+      let texto = regiao;
+      if (lado && lado !== "não se aplica") texto += ` ${lado}`;
+      if (sub) texto += ` - ${sub}`;
+      return texto;
+    }
+
+    function viaTexto() {
+      const imagem = $("imagem").value;
+      if (imagem === "não") return "O procedimento poderá ser realizado por punção com agulha, após assepsia e antissepsia rigorosas da pele, com ou sem anestésico local, por acesso tecnicamente adequado definido pelo médico conforme anatomia, exame físico e segurança do paciente.";
+      return `O procedimento poderá ser realizado por punção com agulha, após assepsia e antissepsia rigorosas da pele, com ou sem anestésico local, por acesso tecnicamente adequado definido pelo médico, com auxílio de ${imagem} quando indicado ou disponível.`;
+    }
+
+    function textoProcedimento(tipo, regiao) {
+      const alvo = alvoTexto();
+      const tituloBase = tituloRegiao(regiao);
+      if (tipo === "hialuronico") {
+        return {
+          titulo: `INFILTRAÇÃO / VISCOSSUPLEMENTAÇÃO EM ${tituloBase} COM ÁCIDO HIALURÔNICO`,
+          descricao: `O procedimento proposto consiste na aplicação de ácido hialurônico em ${alvo}, preferencialmente em ambiente articular quando tecnicamente indicado. O ácido hialurônico é uma substância utilizada com o objetivo de melhorar a lubrificação e a viscoelasticidade do líquido articular, reduzir atrito, modular sintomas dolorosos e tentar melhorar a função em pacientes com artrose, condropatia, sinovite, dor articular persistente ou outras condições ortopédicas compatíveis com a indicação médica.`,
+          objetivos: `Os objetivos são aliviar dor, reduzir limitação funcional, melhorar a tolerância às atividades diárias, auxiliar o controle sintomático da doença articular e, em alguns casos, retardar ou reduzir a necessidade de medicamentos analgésicos/anti-inflamatórios. O tratamento tem finalidade sintomática e funcional: não substitui cartilagem perdida, não corrige deformidades, não reverte definitivamente a artrose e não garante eliminação completa da dor.`,
+          beneficios: `Os benefícios esperados incluem redução parcial ou significativa da dor, melhora da mobilidade, melhora da tolerância para caminhar ou movimentar a articulação, possível redução do uso de medicamentos e melhora funcional. O início do efeito pode ser gradual, variando de dias a semanas, e a duração da resposta é individual. A resposta pode ser insuficiente em casos de artrose avançada, inflamação intensa, desalinhamento, lesões associadas, excesso de carga, instabilidade ou limitação mecânica importante.`,
+          riscosEspecificos: `Riscos específicos do ácido hialurônico incluem dor ou pressão durante a aplicação, dor transitória após o procedimento, sensação de peso, derrame articular ou periarticular reacional, sinovite reacional/pseudosséptica, calor local, edema, rigidez temporária, piora transitória da dor, reação alérgica ou de hipersensibilidade ao produto, ausência de melhora clínica e necessidade de novas aplicações, medicações, reabilitação, outros procedimentos ou cirurgia no futuro.`
+        };
+      }
+      if (tipo === "corticoide") {
+        return {
+          titulo: `INFILTRAÇÃO EM ${tituloBase} COM CORTICOIDE`,
+          descricao: `O procedimento proposto consiste na aplicação de medicação corticoide em ${alvo}, com finalidade anti-inflamatória e analgésica. O corticoide pode ser indicado em quadros de sinovite, derrame articular, bursite, tenossinovite, crise inflamatória, dor articular importante, artrose sintomática, artrites ou outras condições inflamatórias, conforme avaliação médica.`,
+          objetivos: `Os objetivos são reduzir inflamação, aliviar dor, melhorar mobilidade, facilitar a reabilitação e permitir melhor controle clínico da condição ortopédica. O tratamento tem finalidade sintomática: não corrige deformidades, não restaura cartilagem perdida, não elimina necessariamente a causa da doença e não impede obrigatoriamente a progressão da condição de base.`,
+          beneficios: `Os benefícios esperados incluem redução da inflamação, diminuição da dor, melhora da mobilidade, melhora da tolerância funcional, possível redução de derrame ou edema inflamatório e facilitação da fisioterapia. O efeito costuma ser mais rápido do que outras modalidades, porém sua duração é variável. A resposta clínica não é garantida, podendo haver melhora parcial, temporária ou ausência de melhora.`,
+          riscosEspecificos: `Riscos específicos do corticoide incluem piora transitória da dor nas primeiras 24 a 48 horas, rubor facial, calorão, insônia, alteração de humor, cefaleia, náuseas, elevação transitória da pressão arterial, elevação transitória da glicemia especialmente em diabéticos, retenção de líquido, reação alérgica, atrofia ou alteração de coloração da pele no trajeto da aplicação, fragilização tecidual local quando usado repetidamente, possível prejuízo tendíneo quando infiltrado inadvertidamente em tendões, possível aceleração de degeneração articular quando usado de forma frequente ou inadequada, além de necessidade de novos tratamentos.`
+        };
+      }
+
+      if (tipo === "proloterapia") {
+        return {
+          titulo: `INFILTRAÇÃO / PROLOTERAPIA EM ${tituloBase}`,
+          descricao: `O procedimento proposto consiste na realização de proloterapia em ${alvo}, por meio da aplicação de solução com finalidade irritativa/osmótica, frequentemente à base de glicose hipertônica, podendo estar associada ou não a anestésico local, conforme indicação médica e técnica escolhida. A aplicação pode ser realizada em região intra-articular, periarticular, ligamentar, tendínea, entese, bursa ou pontos dolorosos selecionados, de acordo com o diagnóstico, exame físico e planejamento terapêutico. A proloterapia busca provocar estímulo inflamatório controlado e resposta reparativa local, com o objetivo de modular dor e melhorar função em casos selecionados de tendinopatias, entesopatias, dores ligamentares, instabilidades leves, dor articular/periarticular crônica ou outras condições ortopédicas compatíveis.`,
+          objetivos: `Os objetivos são reduzir dor, melhorar função, estimular resposta biológica local controlada, auxiliar estabilidade funcional e favorecer reabilitação em condições musculoesqueléticas selecionadas. O tratamento tem finalidade sintomática e funcional; não garante regeneração tecidual completa, não substitui cirurgia quando esta estiver indicada, não corrige deformidades estruturais importantes e não assegura eliminação definitiva da dor. Pode exigir mais de uma sessão, conforme resposta clínica e protocolo definido pelo médico.`,
+          beneficios: `Os benefícios esperados incluem redução parcial da dor, melhora da tolerância às atividades, melhora funcional, possível redução do uso de analgésicos/anti-inflamatórios e facilitação da fisioterapia ou fortalecimento. A resposta é individual e pode ocorrer de forma gradual ao longo de dias a semanas, podendo ser parcial, temporária ou ausente. Em alguns casos, poderá haver necessidade de sessões seriadas, associação com reabilitação, controle de carga e outros tratamentos.`,
+          riscosEspecificos: `Riscos específicos da proloterapia incluem dor ou ardência durante a aplicação, aumento esperado e transitório da dor nas primeiras horas ou dias, sensação de pressão, edema, rigidez, equimose, hematoma, reação inflamatória local excessiva, limitação funcional temporária, irritação de tecidos vizinhos, reação alérgica a anestésico ou componentes utilizados, falha terapêutica, necessidade de repetição de sessões, necessidade de outros procedimentos e, raramente, lesão de estruturas próximas. Quando realizada próxima a tendões, ligamentos, bursas, nervos ou vasos, existem riscos de irritação ou lesão dessas estruturas, apesar dos cuidados técnicos. A infecção é rara, porém possível, e pode exigir tratamento medicamentoso, drenagem ou internação conforme gravidade.`
+        };
+      }
+      return {
+        titulo: `INFILTRAÇÃO EM ${tituloBase} COM CORTICOIDE ASSOCIADO A ÁCIDO HIALURÔNICO`,
+        descricao: `O procedimento proposto consiste na aplicação de corticoide associado a ácido hialurônico em ${alvo}, conforme indicação clínica. O corticoide tem finalidade anti-inflamatória e analgésica, buscando reduzir sinovite, edema, derrame e dor. O ácido hialurônico é utilizado com o objetivo de melhorar a lubrificação e a viscoelasticidade articular, reduzir atrito, modular sintomas dolorosos e tentar melhorar a função.`,
+        objetivos: `Os objetivos são combinar controle inflamatório e analgesia com tentativa de melhora funcional e sintomática mais duradoura. A associação pode ser considerada quando há componente inflamatório associado a artrose, condropatia, bursite, sinovite ou dor persistente. O tratamento é sintomático e funcional: não substitui cartilagem perdida, não corrige deformidades, não reverte definitivamente a artrose e não garante eliminação completa da dor.`,
+        beneficios: `Os benefícios esperados incluem redução da inflamação, diminuição da dor, melhora parcial da mobilidade, melhora da tolerância funcional, possível redução de derrame/edema e melhora da qualidade de vida. Parte do efeito pode ocorrer em curto prazo pelo componente anti-inflamatório do corticoide, enquanto o efeito do ácido hialurônico pode ser mais gradual. A duração e a intensidade da resposta variam conforme grau da doença, inflamação, lesões associadas, alinhamento, peso corporal, atividades realizadas e resposta individual.`,
+        riscosEspecificos: `Riscos específicos da associação incluem os riscos descritos para ambos os medicamentos: dor transitória, derrame ou sinovite reacional, piora temporária dos sintomas, reação alérgica ou de hipersensibilidade, ausência de resposta clínica, rubor facial, calorão, insônia, alteração de humor, elevação transitória da pressão arterial, elevação transitória da glicemia especialmente em diabéticos, retenção de líquido, atrofia ou alteração de coloração da pele no trajeto da aplicação, fragilização tecidual local em aplicações repetidas e necessidade de novos tratamentos ou cirurgia no futuro.`
+      };
+    }
+
+    function gerarTermo() {
+      const paciente = $("paciente").value.trim() || "________________________________________";
+      const documento = $("documento").value.trim() || "____________________________";
+      const nascimento = $("nascimento").value.trim() || "____________________________";
+      const diagnostico = $("diagnostico").value.trim() || "dor articular/periarticular, artrose, sinovite, bursite, tendinopatia ou condição ortopédica conforme avaliação médica";
+      const local = $("local").value.trim() || "____________________________";
+      const data = dataBR($("data").value);
+      const medico = $("medico").value.trim() || "________________________________________";
+      const produto = $("produto").value.trim() || "________________________________________";
+      const lote = $("lote").value.trim();
+      const obs = $("obs").value.trim();
+      const regiao = selecionado("regiao");
+      const conteudo = textoProcedimento(selecionado("tipo"), regiao);
+      const alvo = alvoTexto();
+      const imagem = $("imagem").value;
+      const loteLinha = lote ? `\nProduto/medicação: ${produto}. Lote/validade: ${lote}.` : `\nProduto/medicação: ${produto}.`;
+      const obsLinha = obs ? `\nObservações adicionais: ${obs}` : "";
+      const guiaLinha = imagem === "não" ? "Não guiado por imagem, salvo mudança técnica justificada no momento do procedimento." : `Guiado/auxiliado por ${imagem}, quando indicado ou disponível.`;
+
+      const texto = `TERMO DE CONSENTIMENTO LIVRE E ESCLARECIDO\n${conteudo.titulo}\n\nPaciente: ${paciente}\nDocumento: ${documento}\nData de nascimento / idade: ${nascimento}\nRegião a ser tratada: ${alvo}\nDiagnóstico / indicação clínica: ${diagnostico}${loteLinha}\nTécnica/imagem: ${guiaLinha}${obsLinha}\n\n1. DECLARAÇÃO INICIAL\nDeclaro que fui avaliado(a) pelo médico assistente e que recebi explicações claras, em linguagem acessível, sobre meu diagnóstico ou hipótese diagnóstica, a indicação do procedimento, seus objetivos, modo de realização, limitações, alternativas terapêuticas, terapias adjuvantes, benefícios esperados, riscos, complicações possíveis e cuidados após o procedimento. Tive oportunidade de fazer perguntas, obtive respostas satisfatórias e compreendi que nenhum procedimento médico é isento de riscos ou garantia de resultado.\n\n2. DESCRIÇÃO DO PROCEDIMENTO\n${conteudo.descricao}\n\n${viaTexto()} Quando houver líquido articular ou coleção compatível, poderá ser realizada punção/aspiração antes da infiltração, inclusive para alívio sintomático ou avaliação do aspecto do líquido, conforme julgamento médico. A via de acesso poderá ser modificada durante o ato se houver necessidade técnica ou de segurança.\n\n3. OBJETIVOS DO PROCEDIMENTO\n${conteudo.objetivos}\n\n4. BENEFÍCIOS ESPERADOS\n${conteudo.beneficios}\n\n5. RISCOS E COMPLICAÇÕES GERAIS\nFui informado(a) de que podem ocorrer dor no local da punção, desconforto durante ou após a aplicação, pequeno sangramento, equimose, hematoma, edema, calor local, rigidez, piora transitória da dor, sensação de pressão, tontura, náuseas, sudorese, ansiedade, reação vasovagal, queda de pressão, pico hipertensivo ou elevação da pressão arterial em pacientes suscetíveis, palpitações, mal-estar, reação alérgica a medicamentos ou materiais utilizados, falha do procedimento, benefício insuficiente, necessidade de repetição do tratamento, necessidade de fisioterapia, medicações adicionais, novos exames, outros procedimentos ou cirurgia no futuro.\n\nEmbora rara, pode ocorrer infecção articular, bursal, cutânea ou de partes moles, inclusive artrite séptica quando o procedimento é intra-articular. Trata-se de complicação potencialmente grave, que pode exigir internação, antibióticos venosos, drenagem cirúrgica e deixar sequelas. Também podem ocorrer lesão de vasos, nervos, cartilagem, tendões, ligamentos ou estruturas próximas, sangramento aumentado em pacientes em uso de anticoagulantes/antiagregantes ou com distúrbios de coagulação, além de descompensação de doenças clínicas pré-existentes.\n\n6. RISCOS ESPECÍFICOS DO PROCEDIMENTO / SUBSTÂNCIA SELECIONADA\n${conteudo.riscosEspecificos}\n\n7. SITUAÇÕES QUE DEVEM SER INFORMADAS AO MÉDICO\nComprometo-me a informar, antes do procedimento, se possuo alergias, uso de anticoagulantes ou antiagregantes, diabetes, hipertensão arterial, doença cardíaca, doença renal, imunossupressão, infecção ativa, febre, feridas na pele, uso recente de antibióticos, gravidez suspeita ou confirmada, cirurgias recentes, prótese articular, infiltração recente no mesmo local, ou qualquer outra condição clínica relevante. Declaro que as informações fornecidas por mim são verdadeiras e completas dentro do meu conhecimento.\n\n8. CUIDADOS APÓS O PROCEDIMENTO\nFui orientado(a) de que poderei sentir desconforto leve a moderado nas primeiras horas ou dias. Devo evitar esforço físico intenso, corrida, saltos, treinos vigorosos, carga excessiva ou movimentos repetitivos sobre a região tratada nas primeiras 24 a 48 horas, ou conforme orientação individual. Posso utilizar medidas analgésicas prescritas ou orientadas pelo médico. Devo procurar atendimento médico imediatamente em caso de febre, calafrios, dor intensa progressiva, aumento importante do inchaço, vermelhidão importante, calor local acentuado, secreção, incapacidade de movimentar ou apoiar o membro, falta de ar, dor no peito, reação alérgica, mal-estar importante, alteração neurológica ou qualquer sintoma preocupante.\n\n9. ALTERNATIVAS TERAPÊUTICAS E TERAPIAS ADJUVANTES\nFui informado(a) de que existem alternativas ou tratamentos complementares ao procedimento, que podem incluir observação clínica, mudança de atividades, perda de peso quando indicada, fisioterapia, fortalecimento muscular, alongamentos, treino proprioceptivo, controle de carga, analgésicos, anti-inflamatórios quando permitidos, gelo ou termoterapia, órteses, palmilhas, bengala, reabilitação orientada, outras infiltrações, bloqueios, radiofrequência, terapias biológicas quando indicadas e permitidas, novos exames, tratamento cirúrgico ou artroplastia, conforme gravidade do caso e indicação médica. Entendo que posso recusar este procedimento sem perda do direito de receber outros cuidados médicos adequados.\n\n10. AUSÊNCIA DE GARANTIA DE RESULTADO\nCompreendo que a resposta ao tratamento é variável e depende de fatores como diagnóstico, gravidade da doença, idade, peso, alinhamento, estabilidade articular, lesões associadas, doenças clínicas, adesão à reabilitação e resposta individual. Estou ciente de que pode haver melhora completa, melhora parcial, melhora temporária, ausência de melhora ou piora dos sintomas, mesmo com técnica adequada.\n\n11. CONSENTIMENTO\nApós ter recebido as explicações acima, declaro que compreendi a natureza do procedimento, seus objetivos, benefícios esperados, limitações, alternativas, terapias adjuvantes, riscos e possíveis complicações. Declaro que tive oportunidade de esclarecer minhas dúvidas e que concordo livremente com a realização da infiltração descrita neste termo.\n\nAutorizo a realização do procedimento descrito, bem como medidas necessárias para minha segurança caso ocorra alguma intercorrência durante ou após o procedimento.\n\nLocal: ${local}\nData: ${data}\n\n\n_______________________________________________\nAssinatura do(a) paciente ou responsável legal\n\nNome: _________________________________________\nDocumento: ____________________________________\n\n\n_______________________________________________\nAssinatura do médico responsável\n\n${medico}\n\n\n_______________________________________________\nAssinatura de testemunha, se aplicável\n\nNome/Documento: _______________________________`;
+
+      $("termOutput").innerText = texto;
+    }
+
+    async function copiarTermo() {
+      if (!$("termOutput").innerText.trim()) gerarTermo();
+      try {
+        await navigator.clipboard.writeText($("termOutput").innerText);
+        alert("Termo copiado.");
+      } catch (e) {
+        alert("Não foi possível copiar automaticamente. Selecione o texto manualmente.");
+      }
+    }
+
+    function limpar() {
+      if (!confirm("Limpar todos os campos?")) return;
+      document.querySelectorAll('input[type="text"], input:not([type]), textarea').forEach(el => el.value = "");
+      $("data").value = "";
+      $("lado").value = "direito";
+      $("imagem").value = "não";
+      $("medico").value = "Dr. Thales Figueiredo Seabra - CRM/PB 7124";
+      document.querySelector('input[name="tipo"][value="hialuronico"]').checked = true;
+      document.querySelector('input[name="regiao"][value="joelho"]').checked = true;
+      $("termOutput").innerText = "";
+      gerarTermo();
+    }
+
+    document.addEventListener("input", (e) => {
+      if (e.target.closest(".form-card")) gerarTermo();
+    });
+    document.addEventListener("change", (e) => {
+      if (e.target.closest(".form-card")) gerarTermo();
+    });
+    window.onload = gerarTermo;
+  </script>
+</body>
+</html>
